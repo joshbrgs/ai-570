@@ -1,0 +1,8 @@
+,Keras CNN,JAX CNN,ViT,trivial baseline,target
+parameters,"423,268","422,308","588,420",,
+seeds,1,3,3,,
+bar accuracy,0.808,0.790 ± 0.033,0.760 ± 0.005,0.600,0.900
+bar AUC,0.886,0.870 ± 0.029,0.824 ± 0.005,,
+bar accuracy (confident),0.924,0.893,0.860,,
+winding RMSE,0.171,0.176 ± 0.013,0.178 ± 0.002,0.205,0.100
+winding RMSE (confident),0.293,0.307,0.308,,
