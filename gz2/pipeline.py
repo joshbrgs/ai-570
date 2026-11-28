@@ -11,6 +11,7 @@ import tensorflow as tf
 from gz2.data import IMAGES_DIR, PROCESSED_DIR, WINDING_COLS
 
 SPLIT_PATH = PROCESSED_DIR / "gz2_bar_winding_v1.csv"
+SHUFFLE_BUFFER = 16_384  # decoded images held for shuffling (~0.8 GB at 128 px)
 
 # tf.data is only used for fast image decoding on the CPU. Hide any GPU from TensorFlow so it
 # doesn't reserve memory that JAX needs.
@@ -52,7 +53,14 @@ def make_dataset(
 
     Training batches are shuffled, augmented and drop the last partial batch (fixed shapes, so
     the jitted train step compiles once). Evaluation keeps every galaxy.
+
+    Decoded images are cached in memory as uint8 after the first pass (about 3 GB for the training
+    set at 128 px), so JPEG decoding, which maxes out Colab/Kaggle's few CPU cores, happens once
+    instead of every epoch. Only the cheap flips and rotations are redone each epoch.
     """
+    if training:
+        # One full shuffle up front; the buffer below reshuffles within it every epoch.
+        frame = frame.sample(frac=1.0, random_state=seed)
     ds = tf.data.Dataset.from_tensor_slices({
         "image_path": frame["image_path"].to_numpy(),
         "bar": frame["bar_label"].to_numpy(np.float32),
@@ -61,14 +69,20 @@ def make_dataset(
         "winding_w": frame["winding_weight"].to_numpy(np.float32),
         "dr7objid": frame["dr7objid"].to_numpy(np.int64),
     })
-    if training:
-        ds = ds.shuffle(len(frame), seed=seed, reshuffle_each_iteration=True)
+
+    def decode(example: dict) -> dict:
+        image = load_image(example.pop("image_path"), img_size)
+        example["image"] = tf.cast(tf.round(image), tf.uint8)  # 4x smaller to cache than float32
+        return example
 
     def prepare(example: dict) -> dict:
-        image = load_image(example.pop("image_path"), img_size)
+        image = tf.cast(example["image"], tf.float32)
         example["image"] = augment(image) if training else image
         return example
 
+    ds = ds.map(decode, num_parallel_calls=tf.data.AUTOTUNE).cache()
+    if training:
+        ds = ds.shuffle(SHUFFLE_BUFFER, seed=seed, reshuffle_each_iteration=True)
     return (
         ds.map(prepare, num_parallel_calls=tf.data.AUTOTUNE)
         .batch(batch_size, drop_remainder=training)
