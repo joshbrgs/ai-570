@@ -33,6 +33,7 @@ data_local_backup/
 output/*
 !output/predictions/
 !output/history/
+!output/presentation/
 
 # Trained model checkpoints
 models/
