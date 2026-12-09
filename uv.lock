@@ -35,7 +35,6 @@ dependencies = [
     { name = "numpy" },
     { name = "optax" },
     { name = "pandas" },
-    { name = "pydot" },
     { name = "tensorflow" },
 ]
 
@@ -59,7 +58,6 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.3" },
     { name = "optax", specifier = ">=0.2.8" },
     { name = "pandas", specifier = ">=3.0.6" },
-    { name = "pydot", specifier = ">=4.0.1" },
     { name = "tensorflow", specifier = ">=2.21.0" },
 ]
 

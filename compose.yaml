@@ -11,9 +11,9 @@ services:
       # Bound to localhost only -- the server is not reachable from your network.
       - "127.0.0.1:${JUPYTER_PORT:-8888}:8888"
     environment:
-      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-seefood}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-gz2}
     volumes:
-      # The repo itself: notebooks, main.py, and generated artifacts land here.
+      # The repo itself: notebooks and generated outputs land here.
       - .:/workspace
       # Persist downloaded Keras datasets/weights across container restarts.
       - keras-cache:/home/app/.keras

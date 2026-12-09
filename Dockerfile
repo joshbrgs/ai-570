@@ -3,13 +3,8 @@
 # ---- uv binary (pinned) ----
 FROM ghcr.io/astral-sh/uv:0.9.9 AS uv
 
-# ---- Runtime: JupyterLab + TensorFlow/Keras ----
+# ---- Runtime: JupyterLab + TensorFlow/Keras + JAX ----
 FROM python:3.12-slim-bookworm
-
-# graphviz is required by keras.utils.plot_model (pydot shells out to `dot`).
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends graphviz \
-    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=uv /uv /uvx /usr/local/bin/
 
